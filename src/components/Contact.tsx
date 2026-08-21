@@ -1,23 +1,8 @@
-import React, { useState } from 'react';
-import { Mail, Github, Linkedin, MapPin, Send } from 'lucide-react';
+import { Mail, Github, Linkedin, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import { useForm, ValidationError } from '@formspree/react';
 
 export default function Contact() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name || !email || !message) return;
-
-    const subject = encodeURIComponent(`Portfolio Message from ${name}`);
-    const body = encodeURIComponent(
-      `Hi Sanjay,\n\nYou have received a message from your portfolio website contact form:\n\nSender Name: ${name}\nSender Email: ${email}\n\nMessage:\n${message}`
-    );
-
-    // Frontend-only solution using mailto
-    window.location.href = `mailto:sanjaydineshpoyilath@gmail.com?subject=${subject}&body=${body}`;
-  };
+  const [state, handleSubmit] = useForm('xdenbppj');
 
   return (
     <section id="contact" className="py-24 border-t border-borderColor/50 reveal">
@@ -130,67 +115,95 @@ export default function Contact() {
 
           {/* Right Column: Contact form */}
           <div className="lg:col-span-7 bg-card border border-borderColor rounded-3xl p-8 shadow-sm">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Name */}
+            {state.succeeded ? (
+              <div className="h-full flex flex-col justify-center items-center text-center py-16 px-4 space-y-4 animate-fade-in">
+                <div className="w-16 h-16 rounded-full bg-success/10 flex items-center justify-center text-success mb-2">
+                  <CheckCircle2 size={32} />
+                </div>
+                <h3 className="font-space text-2xl font-bold text-primary">Message Sent!</h3>
+                <p className="font-sans text-sm text-secondary max-w-sm leading-relaxed">
+                  Thank you for reaching out. Your message has been sent successfully. I'll get back to you as soon as possible!
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {/* Name */}
+                  <div className="space-y-2">
+                    <label htmlFor="form-name" className="font-space text-xs font-bold uppercase text-secondary">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      id="form-name"
+                      name="name"
+                      required
+                      className="w-full px-4 py-3 rounded-xl border border-borderColor bg-background text-primary focus:outline-none focus:border-accent font-sans text-sm transition-colors"
+                      placeholder="John Doe"
+                    />
+                    <ValidationError
+                      prefix="Name"
+                      field="name"
+                      errors={state.errors}
+                      className="text-xs text-red-500 mt-1 block"
+                    />
+                  </div>
+
+                  {/* Email */}
+                  <div className="space-y-2">
+                    <label htmlFor="form-email" className="font-space text-xs font-bold uppercase text-secondary">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      id="form-email"
+                      name="email"
+                      required
+                      className="w-full px-4 py-3 rounded-xl border border-borderColor bg-background text-primary focus:outline-none focus:border-accent font-sans text-sm transition-colors"
+                      placeholder="john@example.com"
+                    />
+                    <ValidationError
+                      prefix="Email"
+                      field="email"
+                      errors={state.errors}
+                      className="text-xs text-red-500 mt-1 block"
+                    />
+                  </div>
+                </div>
+
+                {/* Message */}
                 <div className="space-y-2">
-                  <label htmlFor="form-name" className="font-space text-xs font-bold uppercase text-secondary">
-                    Name
+                  <label htmlFor="form-message" className="font-space text-xs font-bold uppercase text-secondary">
+                    Message
                   </label>
-                  <input
-                    type="text"
-                    id="form-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+                  <textarea
+                    id="form-message"
+                    name="message"
                     required
-                    className="w-full px-4 py-3 rounded-xl border border-borderColor bg-background text-primary focus:outline-none focus:border-accent font-sans text-sm transition-colors"
-                    placeholder="John Doe"
+                    rows={5}
+                    className="w-full px-4 py-3 rounded-xl border border-borderColor bg-background text-primary focus:outline-none focus:border-accent font-sans text-sm transition-colors resize-none"
+                    placeholder="Tell me about your project..."
+                  />
+                  <ValidationError
+                    prefix="Message"
+                    field="message"
+                    errors={state.errors}
+                    className="text-xs text-red-500 mt-1 block"
                   />
                 </div>
 
-                {/* Email */}
-                <div className="space-y-2">
-                  <label htmlFor="form-email" className="font-space text-xs font-bold uppercase text-secondary">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="form-email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="w-full px-4 py-3 rounded-xl border border-borderColor bg-background text-primary focus:outline-none focus:border-accent font-sans text-sm transition-colors"
-                    placeholder="john@example.com"
-                  />
-                </div>
-              </div>
-
-              {/* Message */}
-              <div className="space-y-2">
-                <label htmlFor="form-message" className="font-space text-xs font-bold uppercase text-secondary">
-                  Message
-                </label>
-                <textarea
-                  id="form-message"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                  rows={5}
-                  className="w-full px-4 py-3 rounded-xl border border-borderColor bg-background text-primary focus:outline-none focus:border-accent font-sans text-sm transition-colors resize-none"
-                  placeholder="Tell me about your project..."
-                />
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                className="flex items-center justify-center gap-2 px-6 py-3.5 bg-accent text-white font-sans text-sm font-semibold rounded-xl shadow-md focus:outline-none w-full sm:w-auto"
-                id="contact-form-submit"
-              >
-                Send Message
-                <Send size={16} />
-              </button>
-            </form>
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  disabled={state.submitting}
+                  className="flex items-center justify-center gap-2 px-6 py-3.5 bg-accent text-white font-sans text-sm font-semibold rounded-xl shadow-md focus:outline-none w-full sm:w-auto disabled:opacity-50 transition-opacity"
+                  id="contact-form-submit"
+                >
+                  {state.submitting ? 'Sending...' : 'Send Message'}
+                  <Send size={16} />
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>
